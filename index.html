@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA Task — Premium Glassmorphic Planner</title>
+  <meta name="description" content="Manage your tasks, track your progress, and organize your day with a beautiful, glassmorphic planner experience.">
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Animated Background Blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    
+    <!-- Top Header & Dashboard -->
+    <header class="app-header glass-card">
+      <div class="header-left">
+        <div class="brand">
+          <i data-lucide="sparkles" class="brand-icon"></i>
+          <h1>AuraTask</h1>
+        </div>
+        <p class="greeting" id="greeting-text">Welcome back! Let's make today productive.</p>
+      </div>
+      
+      <!-- Stats Dashboard -->
+      <div class="stats-dashboard">
+        <div class="progress-ring-container">
+          <svg class="progress-ring" width="80" height="80">
+            <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="transparent" r="32" cx="40" cy="40"/>
+            <circle id="progress-circle" class="progress-ring-circle" stroke="url(#progress-gradient)" stroke-width="6" stroke-linecap="round" fill="transparent" r="32" cx="40" cy="40"/>
+            <defs>
+              <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#8b5cf6" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="progress-percentage" id="progress-text">0%</div>
+        </div>
+        <div class="stats-text">
+          <div class="stat-item">
+            <span class="stat-count" id="stat-completed">0</span>
+            <span class="stat-label">Done</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-count" id="stat-pending">0</span>
+            <span class="stat-label">Pending</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Create Task Section -->
+    <section class="task-form-section glass-card">
+      <form id="task-form">
+        <div class="form-row-main">
+          <input type="text" id="task-title-input" placeholder="What needs to be done?" required autocomplete="off">
+          <button type="submit" class="btn-primary" id="add-task-btn">
+            <i data-lucide="plus"></i>
+            <span>Add Task</span>
+          </button>
+        </div>
+        
+        <!-- Expandable details -->
+        <div class="form-row-details" id="form-details">
+          <div class="form-group flex-2">
+            <label for="task-desc-input"><i data-lucide="align-left"></i> Description</label>
+            <input type="text" id="task-desc-input" placeholder="Add details or notes..." autocomplete="off">
+          </div>
+          
+          <div class="form-group">
+            <label for="task-priority-input"><i data-lucide="flag"></i> Priority</label>
+            <select id="task-priority-input">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="task-tag-input"><i data-lucide="tag"></i> Tag/Category</label>
+            <input type="text" id="task-tag-input" placeholder="Work, Personal..." list="suggested-tags" autocomplete="off">
+            <datalist id="suggested-tags">
+              <option value="Work"></option>
+              <option value="Personal"></option>
+              <option value="Health"></option>
+              <option value="Shopping"></option>
+              <option value="Finance"></option>
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="task-due-input"><i data-lucide="calendar"></i> Due Date</label>
+            <input type="date" id="task-due-input">
+          </div>
+        </div>
+        
+        <!-- Form Toggle Indicator -->
+        <button type="button" class="form-toggle-btn" id="form-toggle-btn" aria-label="Toggle task options">
+          <span class="toggle-text">Show options</span>
+          <i data-lucide="chevron-down" class="toggle-icon"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- Controls, Filter & Search Section -->
+    <section class="controls-section glass-card">
+      <div class="controls-top">
+        <!-- Search bar -->
+        <div class="search-bar">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="search-input" placeholder="Search tasks...">
+          <button id="clear-search-btn" class="clear-search-btn hide" aria-label="Clear search">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="active">Active</button>
+          <button class="filter-tab" data-filter="completed">Completed</button>
+        </div>
+      </div>
+
+      <div class="controls-bottom">
+        <!-- Sorting options -->
+        <div class="sort-container">
+          <label for="sort-select"><i data-lucide="sliders-horizontal"></i> Sort by</label>
+          <select id="sort-select">
+            <option value="dateCreated-desc" selected>Newest First</option>
+            <option value="dateCreated-asc">Oldest First</option>
+            <option value="due-asc">Due Date (Soonest)</option>
+            <option value="priority-desc">Priority (Highest)</option>
+          </select>
+        </div>
+
+        <!-- Extra controls -->
+        <div class="extra-controls">
+          <button id="toggle-sound-btn" class="btn-icon" title="Toggle Sound">
+            <i data-lucide="volume-2" id="sound-icon"></i>
+          </button>
+          <button id="clear-completed-btn" class="btn-text" title="Clear all completed tasks">
+            <i data-lucide="trash-2"></i>
+            <span>Clear Completed</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active tag filtering list -->
+      <div class="tags-filter-container hide" id="tags-filter-bar">
+        <span class="tags-filter-label"><i data-lucide="filter"></i> Active Tag:</span>
+        <div class="active-tags-list" id="active-tags-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Task List Container -->
+    <section class="task-list-section">
+      <ul id="task-list" class="task-list">
+        <!-- Dynamically populated -->
+      </ul>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state glass-card">
+        <div class="empty-icon-container">
+          <i data-lucide="clipboard-list" class="empty-icon"></i>
+        </div>
+        <h3>No tasks found</h3>
+        <p id="empty-state-message">Add a task above to start organizing your day.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <p>AuraTask &bull; Crafted with absolute premium glassmorphic details</p>
+  </footer>
+
+  <!-- Application script -->
+  <script src="app.js"></script>
+</body>
+</html>
